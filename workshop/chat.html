@@ -96,6 +96,7 @@
 
   <script>
     
+   let idToken;
    async function sendMessage() {
       const input = document.getElementById("prompt");
       const text = input.value.trim();
@@ -106,21 +107,21 @@
       input.value = "";
       showSpinner();
 
-      const idToken = localStorage.getItem("google_id_token");
+      if (!idToken) { hideSpinner(); return; }
 
       // Construct the strictly formatted A2A JSON-RPC payload
       const payload = {
         jsonrpc: "2.0",
         id: crypto.randomUUID(), // Top-level request ID (required)
-        method: "message/send",
+        method: "SendMessage",
         params: {
           message: {
             messageId: crypto.randomUUID(), // Internal message ID (required)
-            role: "user",
-            kind: "message", 
+            role: "ROLE_USER",
+
             parts: [
               {
-                kind: "text",
+
                 text: text
               }
             ]
@@ -133,6 +134,7 @@
           method: "POST",
           headers: {
             "Content-Type": "application/json",
+            "A2A-Version": "1.0",
             "Authorization": `Bearer ${idToken}`
           },
           body: JSON.stringify(payload)
@@ -146,12 +148,12 @@
         const data = await res.json();
 
         const reply = 
-          data.result?.parts?.[0]?.text ?? 
+          data.result?.message?.parts?.[0]?.text ?? 
           "(no response)";
 
         addMessage(reply, "bot");
       } catch (err) {
-        debugger;
+
         console.error("Connection Error:", err);
         addMessage("Error: " + err.message, "bot");
       } finally {
@@ -181,9 +183,8 @@
   <script>
     function handleCredentialResponse(response) {
       //  JWT (ID token) from Google
-      const idToken = response.credential;
-      // Save idToken for later fetch calls
-      localStorage.setItem("google_id_token", idToken);
+      idToken = response.credential;
+
       document.getElementById("inputBox").style.display = "flex";
     }
 </script>

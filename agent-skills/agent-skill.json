@@ -10,14 +10,7 @@
     "mcp_gateway.update_billing_db",
     "mcp_gateway.call_provisioning_service"
   ],
-  "execution_logic": "
-    1. Call 'fetch_number_status' using the mobile_number.
-    2. If the status is already 'Active', stop and inform the user.
-    3. If the status is 'Ready', call 'validate_identity_api' using the mobile_number.
-    4. If identity checks fail, log a security warning and terminate.
-    5. Call 'update_billing_db' and then 'call_provisioning_service'.
-    6. Confirm success to the user.
-",
+  "execution_logic": "\n    1. Call 'fetch_number_status' using the mobile_number.\n    2. If the status is already 'Active', stop and inform the user.\n    3. If the status is 'Ready', call 'validate_identity_api' using the mobile_number.\n    4. If identity checks fail, log a security warning and terminate.\n    5. Call 'update_billing_db' and then 'call_provisioning_service'.\n    6. Confirm success to the user.\n",
   "error_handling": {
     "provisioning_failed": "Retry once. If it fails again, assign a manual ticket via the support tool and notify the user."
   }

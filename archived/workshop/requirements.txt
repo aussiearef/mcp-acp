@@ -1,0 +1,7 @@
+a2a_sdk[all]
+beeai-framework
+pydantic
+mcp
+fastmcp
+uvicorn
+httpx

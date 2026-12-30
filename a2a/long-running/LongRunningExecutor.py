@@ -4,7 +4,7 @@ from uuid import uuid4
 from a2a.server.agent_execution import AgentExecutor, RequestContext
 from a2a.server.events import EventQueue
 from a2a.types import (
-    TextPart,
+    Part, Task,
     TaskArtifactUpdateEvent,
     TaskStatusUpdateEvent,
     TaskState,
@@ -21,15 +21,14 @@ class LongRunningExecutor(AgentExecutor):
         # 1. Read input from context
         user_text=""
         if context.message.parts:
-            user_text= context.message.parts[0].model_dump()['text']
+            user_text= context.get_user_input()
         
         # 2. Signal Task Submitted
-        await event_queue.enqueue_event(TaskStatusUpdateEvent(
-            task_id= context.task_id,
-            context_id= context.context_id,
-            status=TaskStatus(state= TaskState.submitted) ,
-            metadata={"info" : "Submitted..."},
-            final=False
+        await event_queue.enqueue_event(Task(
+            id=context.task_id,
+            context_id=context.context_id,
+            status=TaskStatus(state=TaskState.TASK_STATE_SUBMITTED),
+            history=[context.message],
         ))
 
         # 3. Simulate work with status and artifact updates
@@ -37,14 +36,13 @@ class LongRunningExecutor(AgentExecutor):
                 await event_queue.enqueue_event(TaskStatusUpdateEvent(
                 task_id= context.task_id,
                 context_id= context.context_id,
-                status=TaskStatus(state= TaskState.working),
-                metadata={"info" : "Working..."},
-                final=False
+                status=TaskStatus(state= TaskState.TASK_STATE_WORKING),
+                metadata={"info" : "Working..."}
              ))
 
                 await asyncio.sleep(2) # Long running work
 
-                artifact_parts = [TextPart(text='This is part of the result')]
+                artifact_parts = [Part(text='This is part of the result')]
                 artifact = Artifact(artifact_id= uuid4().hex , name="Artifact", description="Partial Result", parts=artifact_parts)
 
                 await event_queue.enqueue_event(TaskArtifactUpdateEvent(
@@ -58,13 +56,12 @@ class LongRunningExecutor(AgentExecutor):
         await event_queue.enqueue_event(TaskStatusUpdateEvent(
             task_id= context.task_id,
             context_id= context.context_id,
-            status=TaskStatus(state= TaskState.completed),
-            metadata={"info" : "Completed..."},
-            final=True
+            status=TaskStatus(state= TaskState.TASK_STATE_COMPLETED),
+            metadata={"info" : "Completed..."}
         ))
 
     async def cancel(self, context:RequestContext, event_queue:EventQueue) -> None:
-         pass
+         raise NotImplementedError("Cancellation is not supported.")
 
 
 

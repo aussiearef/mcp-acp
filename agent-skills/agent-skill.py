@@ -1,19 +1,25 @@
 import json
-from agent_framework import AIAgent, MCPGatewayClient
+from pathlib import Path
+from agent_framework import Agent, InlineSkill, MCPStreamableHTTPTool, SkillFrontmatter, SkillsProvider
 
 # 1. Load the skill definition
-with open("sim_activation_skill.json", "r") as file:
-    skill_definition = json.load(file)
-
-# 2. Connect to your central MCP Gateway
-gateway = MCPGatewayClient(url="https://gateway.internal.enterprise")
-
-# 3. Initialize the agent with the gateway and the skill
-agent = AIAgent(
-    name="TelecomServiceAgent",
-    model="claude-3-5-sonnet",
-    mcp_gateway=gateway
+skill_definition = json.loads(Path(__file__).with_name("agent-skill.json").read_text())
+skill = InlineSkill(
+    frontmatter=SkillFrontmatter(
+        name=skill_definition["skill_name"].replace("_", "-"),
+        description=skill_definition["description"],
+    ),
+    instructions=skill_definition["execution_logic"] + "\n" + skill_definition["error_handling"]["provisioning_failed"],
 )
 
-# 4. Register the skill into the agent's capability library
-agent.register_skill(skill_definition)
+
+def create_agent(client, gateway_url="https://gateway.internal.enterprise"):
+    # 2. Supply your configured Claude client and enterprise MCP gateway.
+    gateway = MCPStreamableHTTPTool(name="mcp_gateway", url=gateway_url)
+    # 3. Register the skill when creating the agent.
+    return Agent(client=client, name="TelecomServiceAgent", tools=[gateway],
+                 context_providers=[SkillsProvider(skill)])
+
+
+if __name__ == "__main__":
+    print("Loaded", skill.frontmatter.name, skill.instructions)

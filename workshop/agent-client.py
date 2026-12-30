@@ -1,16 +1,24 @@
-
 import asyncio
-from acp_sdk.client import Client
-from acp_sdk.models import Message, MessagePart
+from getpass import getpass
+import httpx
+from a2a.client import ClientFactory, ClientConfig
+from a2a.client.card_resolver import A2ACardResolver
+from a2a.helpers.proto_helpers import new_text_message
+from a2a.types import Role, SendMessageRequest
 
 
 async def example() -> None:
-    number="0498765432"
-    async with Client(base_url="http://localhost:9000", headers={"x-api-key":"123"}) as client:
-        run = await client.run_sync(agent="SimAssistant", input=Message(parts=[MessagePart(content=f"Please activate my sim card .  My mobile number is 0498765432")]))
-        #run = await client.run_sync(agent="SimAssistant", input=Message(parts=[MessagePart(content=f"buy me a coffee")]))
-        print(run.output[0].parts[0].content)
-
+    number = "0498765432"
+    token = getpass("Google ID token for the workshop client ID: ")
+    async with httpx.AsyncClient(timeout=90) as http:
+        card = await A2ACardResolver(http, "http://localhost:9000").get_agent_card()
+        if card.supported_interfaces[0].url != "http://localhost:9000/":
+            raise ValueError("Unexpected workshop agent URL")
+        http.headers["Authorization"] = f"Bearer {token}"
+        client = ClientFactory(ClientConfig(httpx_client=http)).create(card=card)
+        message = new_text_message(f"Please activate my sim card .  My mobile number is {number}", role=Role.ROLE_USER)
+        async for event in client.send_message(SendMessageRequest(message=message)):
+            print(event.message.parts[0].text)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,4 @@
+fastmcp==4.2.12
+mcp==2.4.1
+openai==3.76.1
+python-dotenv==1.2.5

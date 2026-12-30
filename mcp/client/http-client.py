@@ -7,7 +7,6 @@ async def main():
     async with streamable_http_client(url = "http://localhost:8000/mcp") as (
         read_stream,
         write_stream,
-        _, 
     ):
         async with ClientSession(read_stream, write_stream) as session:
             await session.initialize()
@@ -19,7 +18,7 @@ async def main():
             if greeting_tool:
                 tool_result = await session.call_tool(name="Greetings",
                                   arguments={"name":"Aref"})
-                greeting = tool_result.structuredContent # other result types are EmbeddedResource and ImageContent
+                greeting = tool_result.structured_content # other result types are EmbeddedResource and ImageContent
                 print(greeting.get("message"))
 
 if __name__=="__main__":

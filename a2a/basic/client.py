@@ -2,7 +2,7 @@ import asyncio
 import httpx
 from uuid import uuid4
 
-from a2a.types import Message , TextPart
+from a2a.types import Message, Part, Role, SendMessageRequest
 from a2a.client import ClientFactory , ClientConfig
 from a2a.client.card_resolver import A2ACardResolver
 
@@ -23,16 +23,15 @@ async def main():
         client = factory.create(card=agent_card)
 
         user_message = Message(
-            role="user",
-            parts=[TextPart(text="Hello, Agent.")],
+            role=Role.ROLE_USER,
+            parts=[Part(text="Hello, Agent.")],
             message_id=uuid4().hex
         )
 
-        response = client.send_message(user_message)
+        response = client.send_message(SendMessageRequest(message=user_message))
         async for response_event in response:
-            for part in response_event.parts:
-                model_dict = part.model_dump()
-                print(model_dict['text'])
+            for part in response_event.message.parts:
+                print(part.text)
 
 if __name__=="__main__":
     asyncio.run(main())

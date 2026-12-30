@@ -1,2 +1,4 @@
-fastmcp
-mcp
+fastmcp==4.2.12
+mcp==2.4.1
+pydantic==2.14.4
+uvicorn==0.58.0

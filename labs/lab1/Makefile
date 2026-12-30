@@ -1,6 +1,6 @@
 # Install dependencies when the workspace starts
 install:
-	pip install --quiet fastmcp mcp
+	python -m pip install --quiet -r requirements.txt
 
 # Optional: run something to verify install
 test:

@@ -1,0 +1,5 @@
+fastmcp==4.2.12
+mcp==2.4.1
+pydantic==2.14.4
+httpx==0.29.0
+httpx2==2.18.4

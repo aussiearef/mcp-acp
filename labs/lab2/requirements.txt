@@ -1,2 +1,2 @@
-fastmcp
-mcp
+mcp==2.4.1
+uvicorn==0.58.0

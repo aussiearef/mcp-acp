@@ -1,21 +1,18 @@
 {
   "mcpServers": {
     "weather": {
-      "command": "/Users/aref/miniconda3/bin/python3",
+      "command": "/absolute/path/to/weather-venv/bin/python",
       "args": [
         "-m",
         "mcp_weather_server"
       ]
     },
     "Greetings": {
-      "command": "/Users/aref/miniconda3/bin/mcp",
+      "command": "/absolute/path/to/tool-venv/bin/fastmcp",
       "args": [
         "run",
-        "/Users/aref/Documents/GitHub/mcp-acp/tool/server.py"
-      ],
-      "env": {
-        "API_KEY": "xxx"
-      }
+        "/absolute/path/to/mcp/tool/server.py"
+      ]
     }
   }
 }

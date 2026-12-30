@@ -1,0 +1,4 @@
+fastmcp==4.2.12
+mcp==2.4.1
+pydantic==2.14.4
+redis==8.2.1

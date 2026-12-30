@@ -1,0 +1,5 @@
+a2a-sdk[fastapi]==1.4.1
+uvicorn==0.58.0
+httpx==0.29.0
+fastapi==0.170.4
+protobuf==7.37.1

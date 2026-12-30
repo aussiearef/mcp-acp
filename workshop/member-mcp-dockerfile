@@ -1,16 +1,8 @@
 FROM python:3.13-slim
-
 WORKDIR /app
-
-RUN apt-get update && apt-get install -y --no-install-recommends sqlite3 \
- && rm -rf /var/lib/apt/lists/*
-
-RUN pip install --no-cache-dir fastmcp pydantic
-
-COPY . /app
-
+RUN pip install --no-cache-dir fastmcp==4.2.12 pydantic==2.14.4 starlette==1.11.2 uvicorn==0.58.0
+COPY db_create.py number_mcp.py ./
 RUN python db_create.py
-
+ENV MCP_HOST=0.0.0.0
 EXPOSE 8000
-
 CMD ["python", "number_mcp.py"]

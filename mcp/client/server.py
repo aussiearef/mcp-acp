@@ -14,7 +14,7 @@ def greetings (name:str) -> Greeting:
     return  Greeting(message= f"Hello, {name}")
 
 async def main():
-    await mcp.run_streamable_http_async()
+    await mcp.run_http_async()
 
 if __name__ == "__main__":
     asyncio.run(main())
